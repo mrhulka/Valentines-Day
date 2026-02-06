@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>A Special Message for You ❤️</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Quicksand:wght@400;600&display=swap');
+        
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background: #fff5f7;
+            overflow: hidden; /* Prevent scrolling during the interaction */
+            touch-action: manipulation;
+        }
+
+        .cursive {
+            font-family: 'Dancing Script', cursive;
+        }
+
+        .floating-heart {
+            position: fixed;
+            color: #ff4d6d;
+            pointer-events: none;
+            z-index: 0;
+            animation: float 6s linear infinite;
+            opacity: 0.6;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(110vh) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
+        }
+
+        .dodge-btn {
+            transition: all 0.15s ease-out;
+            position: absolute;
+            z-index: 50;
+        }
+
+        .gift-card {
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .hidden-step {
+            display: none !important;
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.6s ease-out forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        /* Prevent link highlighting on mobile */
+        * {
+            -webkit-tap-highlight-color: transparent;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+    <!-- Background Hearts -->
+    <div id="heart-container"></div>
+
+    <!-- Step 1: The Question -->
+    <div id="step-1" class="text-center z-10 w-full max-w-sm bg-white/90 backdrop-blur-md p-8 rounded-3xl shadow-2xl border border-pink-100 fade-in">
+        <div class="text-6xl mb-4 animate-bounce">💝</div>
+        <h1 class="cursive text-4xl text-pink-600 mb-8 leading-tight">Will you be my Valentine?</h1>
+        
+        <div id="button-area" class="relative h-48 w-full flex flex-col items-center justify-start pt-4">
+            <button onclick="nextStep(2)" class="z-20 bg-pink-500 hover:bg-pink-600 text-white font-bold py-4 px-10 rounded-full shadow-lg transform active:scale-95 transition text-xl w-full max-w-[200px]">
+                Yes! ✨
+            </button>
+            
+            <button id="no-btn" 
+                onmouseover="dodge()" 
+                ontouchstart="dodge(event)" 
+                class="dodge-btn bg-gray-100 text-gray-400 font-semibold py-2 px-6 rounded-full text-sm mt-8">
+                No
+            </button>
+        </div>
+    </div>
+
+    <!-- Step 2: The Gift Selection -->
+    <div id="step-2" class="hidden-step z-10 w-full max-w-md fade-in px-2">
+        <h2 class="cursive text-3xl text-center text-pink-600 mb-6">Yay! Pick a gift, my love...</h2>
+        
+        <div class="grid grid-cols-1 gap-4">
+            <div onclick="selectGift(1)" class="gift-card bg-white p-5 rounded-2xl shadow-md border-2 border-pink-50 flex items-center space-x-4 active:bg-pink-50">
+                <div class="text-4xl">🍽️</div>
+                <div>
+                    <h3 class="font-bold text-lg text-pink-700">Gift #1</h3>
+                    <p class="text-gray-500 text-sm">A Delicious Evening</p>
+                </div>
+            </div>
+
+            <div onclick="selectGift(2)" class="gift-card bg-white p-5 rounded-2xl shadow-md border-2 border-pink-50 flex items-center space-x-4 active:bg-pink-50">
+                <div class="text-4xl">🍿</div>
+                <div>
+                    <h3 class="font-bold text-lg text-pink-700">Gift #2</h3>
+                    <p class="text-gray-500 text-sm">Movie Night Magic</p>
+                </div>
+            </div>
+
+            <div onclick="selectGift(3)" class="gift-card bg-white p-5 rounded-2xl shadow-md border-2 border-pink-50 flex items-center space-x-4 active:bg-pink-50">
+                <div class="text-4xl">🎁</div>
+                <div>
+                    <h3 class="font-bold text-lg text-pink-700">Gift #3</h3>
+                    <p class="text-gray-500 text-sm">A Secret Surprise</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Step 3: Gift Details -->
+    <div id="step-3" class="hidden-step z-10 w-full max-w-sm bg-white p-8 rounded-3xl shadow-2xl border border-pink-100 fade-in text-center">
+        <div id="gift-content"></div>
+    </div>
+
+    <!-- Final Step: Selfie Request -->
+    <div id="step-4" class="hidden-step z-10 w-full max-w-sm bg-white p-8 rounded-3xl shadow-2xl text-center fade-in">
+        <div class="text-6xl mb-4">📸</div>
+        <h2 class="cursive text-4xl text-pink-600 mb-4">One Last Thing...</h2>
+        <p class="text-gray-700 mb-8 text-lg">I want to see that beautiful smile! Send me a cute selfie right now. 🥰</p>
+        
+        <button onclick="window.location.reload()" class="w-full bg-pink-500 text-white font-bold py-4 rounded-2xl shadow-lg active:scale-95 transition">
+            Love you! ❤️
+        </button>
+    </div>
+
+    <script>
+        function createHeart() {
+            const container = document.getElementById('heart-container');
+            const heart = document.createElement('div');
+            heart.classList.add('floating-heart');
+            heart.innerHTML = '❤️';
+            heart.style.left = Math.random() * 100 + 'vw';
+            heart.style.fontSize = (Math.random() * 20 + 10) + 'px';
+            heart.style.animationDuration = (Math.random() * 3 + 3) + 's';
+            container.appendChild(heart);
+            setTimeout(() => heart.remove(), 6000);
+        }
+        setInterval(createHeart, 500);
+
+        function dodge(e) {
+            if (e) e.preventDefault();
+            const btn = document.getElementById('no-btn');
+            
+            // Calculate safe bounds (stay within viewport, avoid center where Yes is)
+            const padding = 50;
+            const maxX = window.innerWidth - btn.offsetWidth - padding;
+            const maxY = window.innerHeight - btn.offsetHeight - padding;
+            
+            const randomX = Math.max(padding, Math.random() * maxX);
+            const randomY = Math.max(padding, Math.random() * maxY);
+            
+            btn.style.position = 'fixed';
+            btn.style.left = randomX + 'px';
+            btn.style.top = randomY + 'px';
+            btn.style.margin = '0';
+        }
+
+        function nextStep(step) {
+            document.querySelectorAll('div[id^="step-"]').forEach(el => el.classList.add('hidden-step'));
+            const next = document.getElementById(`step-${step}`);
+            next.classList.remove('hidden-step');
+            
+            if (step === 2) {
+                // Remove fixed positioning from No button if it was moved
+                const noBtn = document.getElementById('no-btn');
+                noBtn.style.display = 'none';
+            }
+        }
+
+        function selectGift(id) {
+            const content = document.getElementById('gift-content');
+            if (id === 1) {
+                content.innerHTML = `
+                    <div class="text-5xl mb-4 text-orange-500">🏠</div>
+                    <h3 class="cursive text-3xl text-pink-600 mb-4">Dinner at Gomantak</h3>
+                    <div class="bg-pink-50 p-4 rounded-xl text-left mb-6 text-sm space-y-2 border border-pink-100">
+                        <p>📍 <strong>Place:</strong> Gomantak, Thane</p>
+                        <p>📅 <strong>Date:</strong> Feb 14th</p>
+                        <p>⏰ <strong>Time:</strong> 8:30 PM</p>
+                        <p>🍱 <strong>Note:</strong> Your favorite table is waiting!</p>
+                    </div>
+                    <button onclick="nextStep(4)" class="w-full bg-pink-500 text-white py-3 rounded-full font-bold">Perfect! ✨</button>
+                `;
+            } else if (id === 2) {
+                content.innerHTML = `
+                    <div class="text-5xl mb-4 text-blue-500">🎬</div>
+                    <h3 class="cursive text-3xl text-pink-600 mb-4">Mardaani 3</h3>
+                    <p class="text-gray-600 mb-6 text-sm">We're heading for the First Day First Show! 🍿</p>
+                    <div class="border-2 border-dashed border-gray-300 p-4 mb-6 rounded-lg rotate-2">
+                        <span class="text-xs text-gray-400 uppercase tracking-widest">VIP Movie Pass</span>
+                    </div>
+                    <button onclick="nextStep(4)" class="w-full bg-pink-500 text-white py-3 rounded-full font-bold">Can't wait! 🍿</button>
+                `;
+            } else if (id === 3) {
+                content.innerHTML = `
+                    <div class="text-5xl mb-4 text-purple-500">✨</div>
+                    <h3 class="cursive text-3xl text-pink-600 mb-4">Make a Wish</h3>
+                    <p class="text-gray-600 mb-4 text-sm">I want to get you exactly what you want...</p>
+                    <textarea id="wish-input" class="w-full border-2 border-pink-100 rounded-xl p-3 focus:ring-2 focus:ring-pink-300 outline-none mb-4 text-sm" placeholder="Tell me what you'd love..." rows="3"></textarea>
+                    <button onclick="nextStep(4)" class="w-full bg-pink-500 text-white py-3 rounded-full font-bold">Submit Wish</button>
+                `;
+            }
+            nextStep(3);
+        }
+    </script>
+</body>
+</html>
