@@ -11,7 +11,7 @@
         body {
             font-family: 'Quicksand', sans-serif;
             background: #fff5f7;
-            overflow: hidden; /* Prevent scrolling during the interaction */
+            overflow-x: hidden;
             touch-action: manipulation;
         }
 
@@ -40,7 +40,13 @@
         }
 
         .gift-card {
-            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .gift-card.completed {
+            border-color: #f472b6;
+            background-color: #fff1f2;
+            opacity: 0.8;
         }
 
         .hidden-step {
@@ -54,6 +60,14 @@
         @keyframes fadeIn {
             from { opacity: 0; transform: scale(0.9); }
             to { opacity: 1; transform: scale(1); }
+        }
+
+        #camera-preview {
+            transform: scaleX(-1);
+            border-radius: 1rem;
+            width: 100%;
+            max-width: 300px;
+            margin: 0 auto;
         }
 
         /* Prevent link highlighting on mobile */
@@ -88,52 +102,85 @@
 
     <!-- Step 2: The Gift Selection -->
     <div id="step-2" class="hidden-step z-10 w-full max-w-md fade-in px-2">
-        <h2 class="cursive text-3xl text-center text-pink-600 mb-6">Yay! Pick a gift, my love...</h2>
+        <h2 class="cursive text-3xl text-center text-pink-600 mb-2">Yay! I have 3 surprises for you...</h2>
+        <p class="text-center text-gray-500 mb-6 text-sm">Check them all out!</p>
         
         <div class="grid grid-cols-1 gap-4">
-            <div onclick="selectGift(1)" class="gift-card bg-white p-5 rounded-2xl shadow-md border-2 border-pink-50 flex items-center space-x-4 active:bg-pink-50">
+            <div id="gift-card-1" onclick="selectGift(1)" class="gift-card bg-white p-5 rounded-2xl shadow-md border-2 border-pink-50 flex items-center space-x-4 active:scale-95 transition">
                 <div class="text-4xl">🍽️</div>
-                <div>
+                <div class="flex-1">
                     <h3 class="font-bold text-lg text-pink-700">Gift #1</h3>
                     <p class="text-gray-500 text-sm">A Delicious Evening</p>
                 </div>
+                <div id="check-1" class="hidden text-pink-500 text-xl font-bold">✓</div>
             </div>
 
-            <div onclick="selectGift(2)" class="gift-card bg-white p-5 rounded-2xl shadow-md border-2 border-pink-50 flex items-center space-x-4 active:bg-pink-50">
+            <div id="gift-card-2" onclick="selectGift(2)" class="gift-card bg-white p-5 rounded-2xl shadow-md border-2 border-pink-50 flex items-center space-x-4 active:scale-95 transition">
                 <div class="text-4xl">🍿</div>
-                <div>
+                <div class="flex-1">
                     <h3 class="font-bold text-lg text-pink-700">Gift #2</h3>
                     <p class="text-gray-500 text-sm">Movie Night Magic</p>
                 </div>
+                <div id="check-2" class="hidden text-pink-500 text-xl font-bold">✓</div>
             </div>
 
-            <div onclick="selectGift(3)" class="gift-card bg-white p-5 rounded-2xl shadow-md border-2 border-pink-50 flex items-center space-x-4 active:bg-pink-50">
+            <div id="gift-card-3" onclick="selectGift(3)" class="gift-card bg-white p-5 rounded-2xl shadow-md border-2 border-pink-50 flex items-center space-x-4 active:scale-95 transition">
                 <div class="text-4xl">🎁</div>
-                <div>
+                <div class="flex-1">
                     <h3 class="font-bold text-lg text-pink-700">Gift #3</h3>
                     <p class="text-gray-500 text-sm">A Secret Surprise</p>
                 </div>
+                <div id="check-3" class="hidden text-pink-500 text-xl font-bold">✓</div>
             </div>
         </div>
+
+        <button id="finish-btn" onclick="startSelfie()" class="hidden w-full bg-pink-500 text-white font-bold py-4 rounded-2xl shadow-lg mt-8 fade-in">
+            That's all! Next? ❤️
+        </button>
     </div>
 
     <!-- Step 3: Gift Details -->
-    <div id="step-3" class="hidden-step z-10 w-full max-w-sm bg-white p-8 rounded-3xl shadow-2xl border border-pink-100 fade-in text-center">
+    <div id="step-3" class="hidden-step z-10 w-full max-w-sm bg-white p-6 rounded-3xl shadow-2xl border border-pink-100 fade-in text-center">
         <div id="gift-content"></div>
     </div>
 
     <!-- Final Step: Selfie Request -->
     <div id="step-4" class="hidden-step z-10 w-full max-w-sm bg-white p-8 rounded-3xl shadow-2xl text-center fade-in">
-        <div class="text-6xl mb-4">📸</div>
-        <h2 class="cursive text-4xl text-pink-600 mb-4">One Last Thing...</h2>
-        <p class="text-gray-700 mb-8 text-lg">I want to see that beautiful smile! Send me a cute selfie right now. 🥰</p>
+        <div id="selfie-ui">
+            <div class="text-6xl mb-4">📸</div>
+            <h2 class="cursive text-4xl text-pink-600 mb-4">One Last Thing...</h2>
+            <p class="text-gray-700 mb-6 text-lg">I want to see that beautiful smile! Snap a cute selfie for me.</p>
+            
+            <div class="relative mb-6">
+                <video id="camera-preview" autoplay playsinline></video>
+                <canvas id="photo-canvas" class="hidden w-full rounded-2xl shadow-lg"></canvas>
+            </div>
+
+            <div class="space-y-3">
+                <button id="snap-btn" onclick="takePhoto()" class="w-full bg-pink-500 text-white font-bold py-4 rounded-2xl shadow-lg active:scale-95 transition">
+                    Capture Smile! ✨
+                </button>
+                <button id="retake-btn" onclick="retakePhoto()" class="hidden w-full bg-gray-200 text-gray-700 font-bold py-4 rounded-2xl active:scale-95 transition">
+                    Retake 🔄
+                </button>
+                <button id="done-btn" onclick="finishEverything()" class="hidden w-full bg-pink-500 text-white font-bold py-4 rounded-2xl shadow-lg active:scale-95 transition">
+                    Send to My Heart ❤️
+                </button>
+            </div>
+        </div>
         
-        <button onclick="window.location.reload()" class="w-full bg-pink-500 text-white font-bold py-4 rounded-2xl shadow-lg active:scale-95 transition">
-            Love you! ❤️
-        </button>
+        <div id="thank-you-ui" class="hidden fade-in">
+            <div class="text-7xl mb-4">🥰</div>
+            <h2 class="cursive text-4xl text-pink-600 mb-4">You look gorgeous!</h2>
+            <p class="text-gray-700 mb-8">Can't wait for our Valentine's Day. I love you so much!</p>
+            <button onclick="window.location.reload()" class="text-pink-400 font-bold underline">Watch again</button>
+        </div>
     </div>
 
     <script>
+        let completedGifts = new Set();
+        let stream = null;
+
         function createHeart() {
             const container = document.getElementById('heart-container');
             const heart = document.createElement('div');
@@ -150,15 +197,11 @@
         function dodge(e) {
             if (e) e.preventDefault();
             const btn = document.getElementById('no-btn');
-            
-            // Calculate safe bounds (stay within viewport, avoid center where Yes is)
             const padding = 50;
             const maxX = window.innerWidth - btn.offsetWidth - padding;
             const maxY = window.innerHeight - btn.offsetHeight - padding;
-            
             const randomX = Math.max(padding, Math.random() * maxX);
             const randomY = Math.max(padding, Math.random() * maxY);
-            
             btn.style.position = 'fixed';
             btn.style.left = randomX + 'px';
             btn.style.top = randomY + 'px';
@@ -171,16 +214,24 @@
             next.classList.remove('hidden-step');
             
             if (step === 2) {
-                // Remove fixed positioning from No button if it was moved
                 const noBtn = document.getElementById('no-btn');
-                noBtn.style.display = 'none';
+                if (noBtn) noBtn.style.display = 'none';
+                if (completedGifts.size === 3) {
+                    document.getElementById('finish-btn').classList.remove('hidden');
+                }
             }
         }
 
         function selectGift(id) {
             const content = document.getElementById('gift-content');
+            completedGifts.add(id);
+            
+            document.getElementById(`gift-card-${id}`).classList.add('completed');
+            document.getElementById(`check-${id}`).classList.remove('hidden');
+
+            let detailHtml = '';
             if (id === 1) {
-                content.innerHTML = `
+                detailHtml = `
                     <div class="text-5xl mb-4 text-orange-500">🏠</div>
                     <h3 class="cursive text-3xl text-pink-600 mb-4">Dinner at Gomantak</h3>
                     <div class="bg-pink-50 p-4 rounded-xl text-left mb-6 text-sm space-y-2 border border-pink-100">
@@ -189,28 +240,94 @@
                         <p>⏰ <strong>Time:</strong> 8:30 PM</p>
                         <p>🍱 <strong>Note:</strong> Your favorite table is waiting!</p>
                     </div>
-                    <button onclick="nextStep(4)" class="w-full bg-pink-500 text-white py-3 rounded-full font-bold">Perfect! ✨</button>
                 `;
             } else if (id === 2) {
-                content.innerHTML = `
+                detailHtml = `
                     <div class="text-5xl mb-4 text-blue-500">🎬</div>
                     <h3 class="cursive text-3xl text-pink-600 mb-4">Mardaani 3</h3>
                     <p class="text-gray-600 mb-6 text-sm">We're heading for the First Day First Show! 🍿</p>
                     <div class="border-2 border-dashed border-gray-300 p-4 mb-6 rounded-lg rotate-2">
-                        <span class="text-xs text-gray-400 uppercase tracking-widest">VIP Movie Pass</span>
+                        <span class="text-xs text-gray-400 uppercase tracking-widest text-pink-400 font-bold">VIP Movie Pass</span>
                     </div>
-                    <button onclick="nextStep(4)" class="w-full bg-pink-500 text-white py-3 rounded-full font-bold">Can't wait! 🍿</button>
                 `;
             } else if (id === 3) {
-                content.innerHTML = `
-                    <div class="text-5xl mb-4 text-purple-500">✨</div>
-                    <h3 class="cursive text-3xl text-pink-600 mb-4">Make a Wish</h3>
-                    <p class="text-gray-600 mb-4 text-sm">I want to get you exactly what you want...</p>
-                    <textarea id="wish-input" class="w-full border-2 border-pink-100 rounded-xl p-3 focus:ring-2 focus:ring-pink-300 outline-none mb-4 text-sm" placeholder="Tell me what you'd love..." rows="3"></textarea>
-                    <button onclick="nextStep(4)" class="w-full bg-pink-500 text-white py-3 rounded-full font-bold">Submit Wish</button>
+                // Using the specific image link provided by the user
+                detailHtml = `
+                    <div class="mb-4 overflow-hidden rounded-2xl shadow-lg border-2 border-pink-100">
+                        <img src="https://i.ibb.co/Vfq2RCf/image.jpg" class="w-full h-auto" alt="Surprise Photo">
+                    </div>
+                    <h3 class="cursive text-2xl text-pink-600 mb-2">A Special Message!</h3>
+                    <p class="text-gray-600 mb-4 text-xs">Look at these two! ❤️ What else would you like as a gift?</p>
+                    <textarea id="wish-input" class="w-full border-2 border-pink-100 rounded-xl p-3 focus:ring-2 focus:ring-pink-300 outline-none mb-4 text-sm" placeholder="Tell me here..." rows="2"></textarea>
                 `;
             }
+
+            content.innerHTML = `
+                ${detailHtml}
+                <button onclick="nextStep(2)" class="w-full bg-pink-500 text-white py-3 rounded-full font-bold shadow-md active:scale-95 transition">
+                    Go Back to Gifts 🔙
+                </button>
+            `;
             nextStep(3);
+        }
+
+        async function startSelfie() {
+            nextStep(4);
+            const video = document.getElementById('camera-preview');
+            try {
+                stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
+                video.srcObject = stream;
+            } catch (err) {
+                console.error("Camera error: ", err);
+                // Fallback for browsers that don't support camera or if denied
+                const selfieUi = document.getElementById('selfie-ui');
+                selfieUi.innerHTML = `
+                    <div class="text-6xl mb-4">📸</div>
+                    <h2 class="cursive text-4xl text-pink-600 mb-4">One Last Thing...</h2>
+                    <p class="text-gray-700 mb-6 text-lg">Since I can't access the camera right now, just send me a beautiful selfie on WhatsApp! 🥰</p>
+                    <button id="done-btn" onclick="finishEverything()" class="w-full bg-pink-500 text-white font-bold py-4 rounded-2xl shadow-lg active:scale-95 transition">
+                        I'll send it now! ❤️
+                    </button>
+                `;
+            }
+        }
+
+        function takePhoto() {
+            const video = document.getElementById('camera-preview');
+            const canvas = document.getElementById('photo-canvas');
+            const context = canvas.getContext('2d');
+
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            
+            context.translate(canvas.width, 0);
+            context.scale(-1, 1);
+            context.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+            video.classList.add('hidden');
+            canvas.classList.remove('hidden');
+            
+            document.getElementById('snap-btn').classList.add('hidden');
+            document.getElementById('retake-btn').classList.remove('hidden');
+            document.getElementById('done-btn').classList.remove('hidden');
+            
+            if (stream) {
+                stream.getTracks().forEach(track => track.stop());
+            }
+        }
+
+        async function retakePhoto() {
+            document.getElementById('photo-canvas').classList.add('hidden');
+            document.getElementById('camera-preview').classList.remove('hidden');
+            document.getElementById('snap-btn').classList.remove('hidden');
+            document.getElementById('retake-btn').classList.add('hidden');
+            document.getElementById('done-btn').classList.add('hidden');
+            await startSelfie();
+        }
+
+        function finishEverything() {
+            document.getElementById('selfie-ui').classList.add('hidden');
+            document.getElementById('thank-you-ui').classList.remove('hidden');
         }
     </script>
 </body>
